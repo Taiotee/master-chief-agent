@@ -28,6 +28,14 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- All files access: documents, downloads and files outside the
+         media folders, for file clean-up and file management. This is a
+         special-access permission: the user turns it on in
+         Settings > Apps > Special app access > All files access.
+         Declaring it here only makes it appear there; it grants nothing
+         by itself. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ProtectedPermissions" />
     <!-- Notifications: read/filter/reply. Granted via system settings, not a runtime prompt. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Calls / SMS / contacts: only when the user asks Chief to call or text. -->

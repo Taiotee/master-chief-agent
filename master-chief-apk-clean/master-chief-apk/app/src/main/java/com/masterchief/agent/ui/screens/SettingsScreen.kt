@@ -391,6 +391,10 @@ fun SettingsScreen(state: ChiefUiState, vm: ChiefViewModel, onNavigate: (String)
                 p?.photosGranted, { vm.openAppSettings() }, "OPEN"
             )
             statusRow(
+                "All files access — documents, downloads, file clean-up",
+                p?.allFilesAccessGranted, { vm.openAllFilesAccessSettings() }, "ENABLE"
+            )
+            statusRow(
                 "Notifications — post briefing alerts",
                 p?.notificationsGranted, { vm.openAppSettings() }, "OPEN"
             )

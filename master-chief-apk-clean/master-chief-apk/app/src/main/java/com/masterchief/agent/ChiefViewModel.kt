@@ -774,6 +774,16 @@ class ChiefViewModel(app: Application) : AndroidViewModel(app) {
         getApplication<Application>().startActivity(intent)
     }
 
+    fun openAllFilesAccessSettings() {
+        val app = getApplication<Application>()
+        val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+            data = Uri.parse("package:${app.packageName}")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { app.startActivity(intent) }
+            .onFailure { openAppSettings() }
+    }
+
     fun openAppSettings() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.parse("package:${getApplication<Application>().packageName}")

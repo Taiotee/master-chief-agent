@@ -45,7 +45,8 @@ data class PermissionStatus(
     val notificationListenerEnabled: Boolean,
     val overlayGranted: Boolean,
     val usageAccessGranted: Boolean,
-    val locationGranted: Boolean
+    val locationGranted: Boolean,
+    val allFilesAccessGranted: Boolean
 )
 
 object DeviceInfo {
@@ -103,6 +104,9 @@ object DeviceInfo {
                 AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName
             ) == AppOpsManager.MODE_ALLOWED
         }.getOrDefault(false)
+        val allFilesGranted = if (Build.VERSION.SDK_INT >= 30) {
+            Environment.isExternalStorageManager()
+        } else true
         return PermissionStatus(
             photosGranted = ContextCompat.checkSelfPermission(context, photosPerm) ==
                 PackageManager.PERMISSION_GRANTED,
@@ -112,7 +116,8 @@ object DeviceInfo {
             usageAccessGranted = usageAllowed,
             locationGranted = ContextCompat.checkSelfPermission(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) == PackageManager.PERMISSION_GRANTED,
+            allFilesAccessGranted = allFilesGranted
         )
     }
 
