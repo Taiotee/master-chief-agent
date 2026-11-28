@@ -91,8 +91,10 @@ object DeviceInfo {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
         } else true
+        // Settings.Secure.ENABLED_NOTIFICATION_LISTENERS is not a public
+        // compile-time constant, so use its literal key value instead.
         val listeners = Settings.Secure.getString(
-            context.contentResolver, Settings.Secure.ENABLED_NOTIFICATION_LISTENERS
+            context.contentResolver, "enabled_notification_listeners"
         ).orEmpty()
         val listenerEnabled = listeners.contains(context.packageName)
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
