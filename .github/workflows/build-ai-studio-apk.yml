@@ -1,0 +1,64 @@
+name: Build Master Chief APK (AI Studio)
+
+# Builds the AI Studio MASTER CHIEF v1.0 native Android app
+# (com.spartan.masterchief, from AI Studio app
+# 92f68c6a-fa52-4381-be0b-b9759872b08b).
+# The source zip cannot be pushed to git via the connector (binary
+# assets: fonts, launcher PNGs, JPG banner), so the workflow
+# downloads the edited source zip from Muse file storage instead.
+# Source zip: https://muse.ai/files/916563784867427/2614278455716683/ceprkhhs74vpzgzh59m1rp7c/master-chief-ai-studio-build.zip
+# (expires 2026-12-04T16:16:24Z; 2.8 MB; debug signingConfig line
+# already removed per the project's README step 5).
+# This workflow only adds a new file; it does not touch the
+# earlier Muse-built Master Chief code or its build-apk.yml.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ai-studio-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AI Studio source zip
+        run: |
+          curl -L -o source.zip "https://muse.ai/files/916563784867427/2614278455716683/ceprkhhs74vpzgzh59m1rp7c/master-chief-ai-studio-build.zip"
+          ls -lh source.zip
+          unzip -q source.zip -d project
+          ls project
+          ls project/app
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Build debug APK
+        working-directory: project
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-chief-ai-studio-debug-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
